@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from './api.js';
 import ReadingForm, { SLOTS } from './ReadingForm.jsx';
+import ReadingsChart from './ReadingsChart.jsx';
 
 const REPORTS = { daily: 'Daily', 'month-to-date': 'Month to date', monthly: 'Previous month' };
 
@@ -64,6 +65,7 @@ export default function Dashboard({ session, onLogout }) {
       </label>
       {error && <p role="alert" style={{ color: 'crimson' }}>{error}</p>}
       {!reports && !error && <p>Loading…</p>}
+      <ReadingsChart key={`${date}-${version}`} date={date} call={call} />
 
       {reports && Object.values(REPORTS).map((title, i) => {
         const r = reports[i];

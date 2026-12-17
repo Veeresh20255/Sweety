@@ -38,11 +38,23 @@ export function readingRoutes(db) {
     }
   }
 
-  router.get('/', async (req, res) => {
-    const { rows } = await db.query(
-      `SELECT ${COLUMNS} FROM readings WHERE user_id = $1 ORDER BY reading_date DESC, id DESC`,
-      [req.userId],
-    );
+    router.get('/', async (req, res) => {
+    const { page, limit } = req.query;
+    let sql = `SELECT ${COLUMNS} FROM readings WHERE user_id = $1
+               ORDER BY reading_date DESC, id DESC`;
+    const params = [req.userId];
+
+    if (page !== undefined || limit !== undefined) {
+      const p = Number(page ?? 1);
+      const l = Number(limit ?? 20);
+      if (!Number.isInteger(p) || p < 1 || p > 100000 || !Number.isInteger(l) || l < 1 || l > 100) {
+        throw new HttpError(400, 'Page must be 1 or more, and limit must be 1 to 100.');
+      }
+      sql += ' LIMIT $2 OFFSET $3';
+      params.push(l, (p - 1) * l);
+    }
+
+    const { rows } = await db.query(sql, params);
     res.json(rows);
   });
 
